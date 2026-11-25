@@ -73,6 +73,9 @@
   .card { border-left: 3px solid var(--accent); padding: 8px 10px; margin: 8px 0;
           background: var(--bg); border-radius: 0 6px 6px 0; }
   .card.bug { border-left-color: var(--bad); }
+  .card.bug.llm { border-left-style: dashed; border-left-color: var(--warn); }
+  .badge-llm { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px;
+               font-size: 11.5px; border: 1px solid var(--warn); color: var(--warn); }
   .card .fix { margin-top: 4px; }
   .card a { color: var(--accent); }
   ol.path { padding-left: 22px; margin: 6px 0; }
@@ -310,8 +313,11 @@ function renderResult(res) {
   if (d) {
     html += `<h3>Chẩn đoán</h3><p>${md(d.explanation)}
       <span class="muted">(${d.llm_provider ? "giải thích bởi " + esc(d.llm_provider) : "giải thích bằng luật"})</span></p>`;
-    html += d.items.map((it) => `<div class="card bug">
+    // lỗi chỉ LLM thấy (công cụ không báo): gắn nhãn để phân biệt với lỗi đã kiểm chứng
+    const fromLLM = new Set(d.findings.filter((f) => f.source === "llm").map((f) => f.bug_pattern));
+    html += d.items.map((it) => `<div class="card bug${fromLLM.has(it.bug_pattern) ? " llm" : ""}">
         <b>${esc(it.bug_pattern)}</b>${it.lines.length ? ` · dòng ${it.lines.join(", ")}` : ""}
+        ${fromLLM.has(it.bug_pattern) ? `<span class="badge-llm" title="Công cụ phân tích không báo lỗi này; LLM đề xuất và đã qua kiểm tra mã lỗi, số dòng">LLM đề xuất · công cụ chưa kiểm chứng</span>` : ""}
         <div>${md(it.explanation)}</div>
         ${it.fix_hint ? `<div class="fix">🔧 ${md(it.fix_hint)}</div>` : ""}
         ${it.concepts.length ? `<div class="muted">Khái niệm: ${it.concepts.map((c) =>
