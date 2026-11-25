@@ -79,6 +79,7 @@ Giữ nguyên hai cột trái và giữa của v0, để sinh viên không phả
 
 - Dải bước của Orchestrator (chấm bài → khử nhiễu → cập nhật KG → chẩn đoán → lộ trình) kèm thời gian từng bước, cho thấy luồng đa agent.
 - Mỗi lỗi có lời giải thích bám vào dòng code của sinh viên, hướng sửa, và các khái niệm liên quan lấy từ KG (bấm để mở trên KG viewer).
+- Lỗi chỉ LLM phát hiện (công cụ không báo, đã qua kiểm tra mã lỗi và số dòng) có viền nét đứt và nhãn "LLM đề xuất · công cụ chưa kiểm chứng", để sinh viên biết mức độ chắc chắn khác với lỗi đã kiểm chứng.
 - Lộ trình gợi ý do Learning-Path Agent suy ra trên KG (lỗi → khái niệm → hành động sư phạm), sắp theo khái niệm tiên quyết và phong cách học.
 
 ### Tab Hỏi trợ lý

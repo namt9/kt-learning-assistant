@@ -1,0 +1,81 @@
+# Hướng dẫn kiểm thử và demo
+
+Dùng cho buổi tập (30/11, 1/12) và buổi thuyết trình 2/12. Slide "Demo" là slide 10 trong bộ slide.
+
+## 1. Chuẩn bị một lần trên máy demo
+
+```bash
+git pull
+cp .env.example .env          # điền ANTHROPIC_FOUNDRY_API_KEY, ANTHROPIC_FOUNDRY_RESOURCE, CLAUDE_MODEL
+docker compose up -d --build  # lần đầu mất vài phút: build sandbox + backend, kéo Neo4j
+```
+
+Mở trình duyệt:
+
+| Trang | Địa chỉ |
+|---|---|
+| v1 (trợ lý) | http://localhost:8000 |
+| v0 (hệ nền) | http://localhost:8000/v0 |
+| KG viewer | http://localhost:8000/kg-viewer |
+| API | http://localhost:8000/docs |
+| Neo4j Browser (nếu bị hỏi về KG) | http://localhost:7474 |
+
+Tắt: `docker compose down` (dữ liệu nằm trong volume, không mất).
+
+## 2. Kiểm tra trước giờ demo (khoảng 5 phút)
+
+```bash
+docker compose ps                    # app và neo4j: running, sandbox: exited (0) là bình thường
+python scripts/smoke_demo.py         # nộp bài thử, bài TLE, chat, hồ sơ; cuối cùng in "KẾT QUẢ: ỔN"
+python scripts/smoke_demo.py --mode rule   # nếu mất mạng: kiểm tra phần không cần LLM
+```
+
+Nộp bài với LLM mất khoảng 20–40 giây; bài TLE khoảng 45 giây (chạy hết thời gian của từng test).
+
+Kiểm tra code (đúng các bước của CI, chạy trong môi trường Python của repo):
+
+```bash
+ruff check . && ruff format --check .
+python -m backend.app.kg.load --check --quiet
+pytest -q                            # test Docker sandbox chạy khi đã có image kt-sandbox
+# test Neo4j dùng một Neo4j RIÊNG (test xoá dữ liệu), không đụng tới bản demo:
+docker run -d --name neo4j-test -p 7688:7687 -e NEO4J_AUTH=neo4j/testpassword neo4j:5
+NEO4J_TEST_URI=bolt://localhost:7688 pytest backend/tests/test_kg_neo4j.py
+docker rm -f neo4j-test
+```
+
+## 3. Kịch bản demo (5–7 phút)
+
+Dùng một mã sinh viên mới cho mỗi buổi (ví dụ `sv_demo_0212`), để hồ sơ năng lực bắt đầu từ đầu và không lẫn với lần tập.
+
+1. **Mở v1, nhập mã sinh viên, chọn P001.** Nói: giao diện giữ bố cục của v0, cột phải có ba tab.
+2. **Dán code có 3 lỗi** (`data/demo/p001_ba_loi.c`: `sum` chưa khởi tạo, vòng lặp `i <= n`, mảng `a[100]` nhỏ hơn giới hạn đề), chế độ Hybrid, bấm Nộp bài. Trong lúc chờ khoảng 30 giây, giải thích năm bước của Orchestrator.
+3. **Tab Kết quả:**
+   - dải trace năm bước, mỗi bước có thời gian;
+   - mỗi lỗi có giải thích theo đúng dòng code và hướng sửa, không đưa sẵn lời giải;
+   - lỗi do LLM đề xuất thêm (công cụ không báo) có viền nét đứt và nhãn "LLM đề xuất · công cụ chưa kiểm chứng". LLM không phải lần nào cũng đề xuất thêm; nếu lần nộp này không có nhãn, nói ngắn gọn và đi tiếp;
+   - lộ trình gợi ý bên dưới.
+4. **Bấm một khái niệm** (ví dụ "Chỉ số và biên của mảng"): KG viewer mở đúng node, thấy mẫu lỗi và hành động sư phạm nối tới nó.
+5. **Tab Hỏi trợ lý:** hỏi "Vì sao biến sum phải gán bằng 0 trước vòng lặp?". Chỉ vào dòng nguồn dưới câu trả lời (agent nào, LLM nào).
+6. **Tab Hồ sơ năng lực:** khái niệm cần cải thiện, lỗi hay gặp, phong cách học. Có thể bấm "Phong cách học" làm bảng hỏi 6 câu để thấy kết quả đổi.
+7. **So với v0:** mở `/v0`, dán cùng code, nộp. Chỉ ra: cùng kết quả chấm, nhưng lỗi chỉ kèm câu gợi ý cố định, có cảnh báo trùng, không có lộ trình.
+
+Nếu còn thời gian: nộp `data/demo/p001_vong_lap_vo_han.c` để cho thấy sandbox cắt chương trình lặp vô hạn (TLE) và luật tự viết bắt được lỗi `while (1)` không có lối thoát.
+
+Lưu ý: `sum` chưa khởi tạo mang giá trị rác, nên số test đạt có thể khác giữa các lần nộp (1/3 hoặc 2/3). Nếu bị hỏi, đó chính là biểu hiện của lỗi.
+
+## 4. Khi có sự cố
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Nộp bài quay mãi, không trả kết quả | LLM chậm hoặc mất mạng: chọn chế độ "Chỉ luật + KG" rồi nộp lại; vẫn có chẩn đoán và lộ trình |
+| Chẩn đoán ghi "giải thích bằng luật" dù chọn Hybrid | LLM lỗi nên hệ tự lùi về luật (đúng thiết kế); kiểm tra khoá trong `.env` sau buổi demo |
+| Lệnh `docker` treo, không phản hồi | `systemctl --user stop docker-desktop && systemctl --user start docker-desktop`, rồi `docker compose up -d` |
+| Cổng 8000 đã bị chiếm | Tắt server dev đang chạy (`uvicorn`) rồi `docker compose up -d` lại |
+| KG viewer trống | `docker compose restart app` (app nạp lại KG khi khởi động) |
+| Không có mạng hoàn toàn | `docker compose --profile ollama up -d`, đặt `LLM_PROVIDERS=ollama` trong `.env`, `docker compose up -d app`. Ollama chậm (vài phút mỗi bài), nên dùng chế độ rule khi demo |
+| Mọi cách đều hỏng | Chiếu video dự phòng (mục 5) hoặc ảnh chụp trong `docs/img/ui/` |
+
+## 5. Quay video dự phòng (hạn 30/11)
+
+Quay đúng kịch bản ở mục 3, khoảng 3–4 phút, độ phân giải 1920×1080. Trên Ubuntu có thể dùng OBS hoặc phím tắt quay màn hình của GNOME (Ctrl+Shift+Alt+R). Cắt bớt đoạn chờ LLM. Lưu video ngoài repo (file lớn) và mang theo bản sao trên USB.
