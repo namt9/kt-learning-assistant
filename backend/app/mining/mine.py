@@ -201,23 +201,32 @@ def _fmt_rule(r: Rule) -> str:
     return "{" + ", ".join(r.antecedent) + "} → " + rhs
 
 
+def rules_to_dicts(rules: list[Rule]) -> list[dict]:
+    """Dạng lưu trong knowledge/mined_rules.yaml, cũng là đầu vào của rules.mined.MinedRules."""
+    return [
+        {
+            "id": f"MR{i:03d}",
+            "kind": rule_kind(r),
+            "if": list(r.antecedent),
+            "then": rule_bug(r),
+            "support": round(r.support, 4),
+            "confidence": round(r.confidence, 4),
+            "lift": round(r.lift, 2),
+            "count": r.count,
+        }
+        for i, r in enumerate(rules, 1)
+    ]
+
+
+def mine_dicts(records, min_support=0.03, min_confidence=0.7, max_len=4) -> list[dict]:
+    """Khai phá luật trên một tập bài nộp có nhãn, trả về dạng dict (tham số mặc định như CLI)."""
+    vocab = label_vocab(records)
+    txs = [transaction(r, label_vocab=vocab) for r in records]
+    return rules_to_dicts(mine(txs, min_support, min_confidence, max_len))
+
+
 def write_yaml(rules: list[Rule], path: Path, meta: dict) -> None:
-    data = {
-        "meta": meta,
-        "rules": [
-            {
-                "id": f"MR{i:03d}",
-                "kind": rule_kind(r),
-                "if": list(r.antecedent),
-                "then": rule_bug(r),
-                "support": round(r.support, 4),
-                "confidence": round(r.confidence, 4),
-                "lift": round(r.lift, 2),
-                "count": r.count,
-            }
-            for i, r in enumerate(rules, 1)
-        ],
-    }
+    data = {"meta": meta, "rules": rules_to_dicts(rules)}
     path.write_text(
         "# SINH TỰ ĐỘNG bởi backend/app/mining/mine.py, không sửa tay.\n"
         + yaml.safe_dump(data, allow_unicode=True, sort_keys=False, width=100),

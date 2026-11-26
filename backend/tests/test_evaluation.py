@@ -147,3 +147,44 @@ def test_summarize_metrics():
     assert s["precision"] == 0.5 and s["recall"] == 0.5  # W ngoài danh mục: không chấm
     assert s["outside_vocab"] == 1 and s["line_acc"] == 0.5 and s["exact"] == 0
     assert s["rejected"] == 1 and s["fallback"] == 0.5 and s["leak"] == 0.5
+
+
+def _res(rid, gold, pred):
+    return {"id": rid, "gold": gold, "pred": pred}
+
+
+def test_bootstrap_paired_ci():
+    vocab = {"A", "B"}
+    ids = [f"r{i}" for i in range(40)]
+    same = {i: _res(i, ["A"], ["A"] if n % 2 else ["B"]) for n, i in enumerate(ids)}
+    better = {i: _res(i, ["A"], ["A"]) for i in ids}
+    # hai cấu hình giống hệt: hiệu F1 luôn bằng 0
+    boot = compare.bootstrap_f1({"rule": same, "hybrid": dict(same)}, vocab, reps=200)
+    assert boot["diff"]["rule"] == (0.0, 0.0)
+    # hybrid đúng hết, rule đúng một nửa: khoảng của hiệu nằm hẳn trên 0
+    boot = compare.bootstrap_f1({"rule": same, "hybrid": better}, vocab, reps=200)
+    lo, hi = boot["diff"]["rule"]
+    assert 0 < lo <= hi
+    assert boot["f1"]["hybrid"] == (1.0, 1.0)
+
+
+def test_lopo_rules_never_see_the_test_problem(files, monkeypatch):
+    from backend.app.mining import mine
+
+    data, out, report = files
+    recs = [json.loads(x) for x in data.read_text().splitlines()]
+    recs[1]["problem_id"] = "P_KHAC"  # hai bài nộp thuộc hai bài tập khác nhau
+    data.write_text("\n".join(json.dumps(r) for r in recs) + "\n")
+    trained_on = []
+    monkeypatch.setattr(
+        mine, "mine_dicts", lambda rs: trained_on.append({r["problem_id"] for r in rs}) or []
+    )
+    monkeypatch.setattr(compare, "make_llm", lambda: None)
+    args = ["--input", str(data), "--out", str(out), "--report", str(report), "--lopo-rules"]
+    assert compare.main(args) == 0
+    # mỗi bài tập: luật học từ đúng các bài tập còn lại
+    assert sorted(map(sorted, trained_on)) == sorted([["P_KHAC"], [recs[0]["problem_id"]]])
+    rows = {(r["id"], r["config"]): r for r in map(json.loads, out.read_text().splitlines())}
+    # không có luật khử nhiễu nào: rule giữ cả cảnh báo hệ quả như v0
+    assert rows["r1", "rule"]["pred"] == rows["r1", "v0"]["pred"]
+    assert "leave-one-problem-out" in report.read_text()
