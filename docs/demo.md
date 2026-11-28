@@ -64,6 +64,16 @@ Nếu còn thời gian: nộp `data/demo/p001_vong_lap_vo_han.c` để cho thấ
 
 Lưu ý: `sum` chưa khởi tạo mang giá trị rác, nên số test đạt có thể khác giữa các lần nộp (1/3 hoặc 2/3). Nếu bị hỏi, đó chính là biểu hiện của lỗi.
 
+## 3b. Không có khoá LLM trên cloud (tình trạng từ 26/11)
+
+Khoá Azure dùng để gọi Claude và GPT đã hết hạn. Demo vẫn chạy đủ luồng, theo cách sau:
+
+- **Demo trực tiếp ở chế độ "Chỉ luật + KG".** Đặt `LLM_PROVIDERS=` (để trống) trong `.env` rồi `docker compose up -d app`. Chấm bài, khử nhiễu, chẩn đoán bằng luật kèm tri thức KG, lộ trình học, KG viewer, hồ sơ năng lực và chat (định tuyến bằng luật, trả lời từ KG) đều chạy ngay, không phải chờ.
+- **Phần giải thích bằng LLM:** chiếu ảnh chụp lúc chạy với Claude Sonnet (slide 10 và `docs/img/ui/`), hoặc video quay với Ollama (mục 5). Nói rõ: "Khoá LLM trên cloud của nhóm đã hết hạn; khi không có LLM, hệ tự lùi về luật, và đây chính là lý do thiết kế Hybrid có đường dự phòng."
+- **Muốn chạy LLM thật trên máy:** `docker compose --profile ollama up -d`, đặt `LLM_PROVIDERS=ollama` và `OLLAMA_NUM_THREAD=6`. Mỗi lần nộp mất 2–3 phút trên CPU, nên chỉ dùng để quay video, không dùng khi demo trực tiếp.
+- Nếu trong nhóm có ai có khoá Anthropic API cá nhân: đặt `ANTHROPIC_API_KEY=...` và `LLM_PROVIDERS=claude`, xoá hai dòng `ANTHROPIC_FOUNDRY_*` trong `.env`; hệ dùng lại được Claude ngay.
+- Kiểm tra nhanh khi không có LLM: `python scripts/smoke_demo.py --mode rule`.
+
 ## 4. Khi có sự cố
 
 | Hiện tượng | Cách xử lý |
