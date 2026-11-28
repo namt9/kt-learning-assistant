@@ -44,12 +44,14 @@ NEO4J_TEST_URI=bolt://localhost:7688 pytest backend/tests/test_kg_neo4j.py
 docker rm -f neo4j-test
 ```
 
-## 3. Kịch bản demo (5–7 phút)
+## 3. Kịch bản demo (3 phút, trong tổng 10 phút trình bày)
+
+Thời lượng gợi ý: bước 1–2 khoảng 45 giây, bước 3 khoảng 60 giây, bước 4–5 khoảng 45 giây, bước 6 khoảng 30 giây. Bước 7 bỏ qua nếu hết giờ (slide "v0 → v1" đã nói phần này).
 
 Dùng một mã sinh viên mới cho mỗi buổi (ví dụ `sv_demo_0212`), để hồ sơ năng lực bắt đầu từ đầu và không lẫn với lần tập.
 
 1. **Mở v1, nhập mã sinh viên, chọn P001.** Nói: giao diện giữ bố cục của v0, cột phải có ba tab.
-2. **Dán code có 3 lỗi** (`data/demo/p001_ba_loi.c`: `sum` chưa khởi tạo, vòng lặp `i <= n`, mảng `a[100]` nhỏ hơn giới hạn đề), chế độ Hybrid, bấm Nộp bài. Trong lúc chờ khoảng 30 giây, giải thích năm bước của Orchestrator.
+2. **Dán code có 3 lỗi** (`data/demo/p001_ba_loi.c`: `sum` chưa khởi tạo, vòng lặp `i <= n`, mảng `a[100]` nhỏ hơn giới hạn đề), chế độ Hybrid, bấm Nộp bài. Trong lúc chờ (khoảng 30 giây với LLM cloud, ngay lập tức ở chế độ luật + KG), giải thích năm bước của Orchestrator.
 3. **Tab Kết quả:**
    - dải trace năm bước, mỗi bước có thời gian;
    - mỗi lỗi có giải thích theo đúng dòng code và hướng sửa, không đưa sẵn lời giải;
@@ -57,10 +59,10 @@ Dùng một mã sinh viên mới cho mỗi buổi (ví dụ `sv_demo_0212`), đ�
    - lộ trình gợi ý bên dưới.
 4. **Bấm một khái niệm** (ví dụ "Chỉ số và biên của mảng"): KG viewer mở đúng node, thấy mẫu lỗi và hành động sư phạm nối tới nó.
 5. **Tab Hỏi trợ lý:** hỏi "Vì sao biến sum phải gán bằng 0 trước vòng lặp?". Chỉ vào dòng nguồn dưới câu trả lời (agent nào, LLM nào).
-6. **Tab Hồ sơ năng lực:** khái niệm cần cải thiện, lỗi hay gặp, phong cách học. Có thể bấm "Phong cách học" làm bảng hỏi 6 câu để thấy kết quả đổi.
-7. **So với v0:** mở `/v0`, dán cùng code, nộp. Chỉ ra: cùng kết quả chấm, nhưng lỗi chỉ kèm câu gợi ý cố định, có cảnh báo trùng, không có lộ trình.
+6. **Tab Hồ sơ năng lực:** khái niệm cần cải thiện, lỗi hay gặp, phong cách học. Chỉ lướt qua, không làm bảng hỏi khi demo.
+7. **(Nếu còn giờ) So với v0:** mở `/v0`, dán cùng code, nộp. Chỉ ra: cùng kết quả chấm, nhưng lỗi chỉ kèm câu gợi ý cố định, có cảnh báo trùng, không có lộ trình.
 
-Nếu còn thời gian: nộp `data/demo/p001_vong_lap_vo_han.c` để cho thấy sandbox cắt chương trình lặp vô hạn (TLE) và luật tự viết bắt được lỗi `while (1)` không có lối thoát.
+Chỉ khi bị hỏi thêm: nộp `data/demo/p001_vong_lap_vo_han.c` để cho thấy sandbox cắt chương trình lặp vô hạn (TLE) và luật tự viết bắt được lỗi `while (1)` không có lối thoát.
 
 Lưu ý: `sum` chưa khởi tạo mang giá trị rác, nên số test đạt có thể khác giữa các lần nộp (1/3 hoặc 2/3). Nếu bị hỏi, đó chính là biểu hiện của lỗi.
 
