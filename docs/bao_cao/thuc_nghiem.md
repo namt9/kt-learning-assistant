@@ -123,15 +123,15 @@ Nhận xét:
 
 ![F1 theo LLM](../img/eval/f1_by_llm.png)
 
-Bản sơ bộ với Ollama qwen2.5 7B (30 bài trên 3 bài tập đầu, Hybrid bản đầu chưa cho LLM đề xuất thêm lỗi):
+Chạy lại toàn bộ với Ollama qwen2.5 7B trên CPU (`LLM_PROVIDERS=ollama`), cùng 30 bài và cùng phiên bản Hybrid như mục 5 (`docs/eval_report_ollama.md`):
 
-| Cấu hình | F1 với Sonnet 4.6 | F1 với qwen2.5 7B | Thời gian trung vị với qwen2.5 7B |
+| Cấu hình | F1 với Sonnet 4.6 | F1 với qwen2.5 7B [KTC 95%] | Thời gian trung vị với qwen2.5 7B |
 |---|---|---|---|
-| Rule-based | 0.87 | 0.88 | dưới 0,1 s |
-| LLM thuần | 0.96 | 0.41 | 156,5 s |
-| Hybrid | 0.95 | 0.88 | 121,1 s |
+| Rule-based | 0.87 | 0.87 [0.81, 0.93] | dưới 0,1 s |
+| LLM thuần | 0.96 | 0.48 [0.35, 0.62] | 130,4 s |
+| Hybrid | 0.95 | 0.86 [0.79, 0.92] | 126,0 s |
 
-Hai lần chạy khác tập bài và khác phiên bản Hybrid, nên chỉ so được xu hướng: với LLM nhỏ, LLM thuần gần như không dùng được (F1 0.41, mỗi bài khoảng 2,5 phút trên CPU), còn Hybrid giữ được độ chính xác của phần luật. Với LLM mạnh, LLM thuần tự xác định lỗi tốt và phần luật chủ yếu đóng vai trò kiểm chứng, truy vết và dự phòng. Hybrid bản hiện tại chưa được chạy lại với Ollama.
+Với LLM nhỏ, LLM thuần gần như không dùng được (F1 0.48, bỏ sót hầu hết lỗi thiếu `&` trong `scanf` và lỗi bộ nhớ), còn Hybrid giữ gần nguyên mức của phần luật: hiệu Hybrid − Rule-based nằm trong [-0.03, +0.00], hiệu Hybrid − LLM thuần nằm trong [+0.26, +0.50]. Lý do: lỗi LLM đề xuất chỉ được giữ khi mã lỗi có trong KG và chỉ đúng dòng có thật, nên LLM yếu không thêm được nhiều nhiễu; 1/30 lần LLM lỗi thì Hybrid lùi về luật. Với LLM mạnh, LLM thuần tự xác định lỗi tốt và phần luật chủ yếu đóng vai trò kiểm chứng, truy vết và dự phòng. LLM local mất khoảng 2 phút mỗi bài trên CPU, nên chỉ hợp làm phương án khi không có mạng.
 
 ## 9. Thảo luận
 

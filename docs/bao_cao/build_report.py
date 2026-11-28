@@ -881,11 +881,16 @@ def body(rep: Report) -> None:
             [4.0, 3.4, 3.4, 5.2],
             "Cùng 30 bài, đổi LLM mạnh trên cloud sang LLM nhỏ chạy local trên CPU.",
         )
+        rep.figure(IMG / "eval/f1_by_llm.png", 11.5, "F1 xác định lỗi của bốn cấu hình theo LLM.")
         rep.p(
             "Với LLM nhỏ, LLM thuần giảm mạnh còn F1 "
             f"{num(ol, 'llm_only', 'f1')}, trong khi Hybrid giữ "
-            f"{num(ol, 'hybrid', 'f1')} nhờ phần luật kiểm chứng. Với LLM mạnh, LLM thuần tự xác "
-            "định lỗi tốt và phần luật chủ yếu đóng vai trò kiểm chứng, truy vết và dự phòng."
+            f"{num(ol, 'hybrid', 'f1')} nhờ phần luật kiểm chứng: khoảng tin cậy 95% của hiệu "
+            f"Hybrid − LLM thuần là {num(ol, 'llm_only', 'diff')}, còn hiệu Hybrid − Rule-based là "
+            f"{num(ol, 'rule', 'diff')}, tức LLM yếu không kéo Hybrid xuống dưới mức của luật. "
+            "Với LLM mạnh, LLM thuần tự xác định lỗi tốt và phần luật chủ yếu đóng vai trò kiểm "
+            "chứng, truy vết và dự phòng. LLM local chậm (khoảng 2 phút mỗi bài trên CPU) nên chỉ "
+            "hợp làm phương án dự phòng khi không có mạng."
         )
     else:
         rep.p(
