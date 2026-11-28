@@ -1,6 +1,6 @@
 # Hướng dẫn kiểm thử và demo
 
-Dùng cho buổi tập (30/11, 1/12) và buổi thuyết trình 2/12. Slide "Demo" là slide 10 trong bộ slide.
+Dùng cho buổi tập (7–8/12) và buổi thuyết trình 9/12. Slide "Demo" là slide 6 trong bộ slide (sau slide "Suy luận lai").
 
 ## 1. Chuẩn bị một lần trên máy demo
 
@@ -48,7 +48,7 @@ docker rm -f neo4j-test
 
 Thời lượng gợi ý: bước 1–2 khoảng 45 giây, bước 3 khoảng 60 giây, bước 4–5 khoảng 45 giây, bước 6 khoảng 30 giây. Bước 7 bỏ qua nếu hết giờ (slide "v0 → v1" đã nói phần này).
 
-Dùng một mã sinh viên mới cho mỗi buổi (ví dụ `sv_demo_0212`), để hồ sơ năng lực bắt đầu từ đầu và không lẫn với lần tập.
+Dùng một mã sinh viên mới cho mỗi buổi (ví dụ `sv_demo_0912`), để hồ sơ năng lực bắt đầu từ đầu và không lẫn với lần tập.
 
 1. **Mở v1, nhập mã sinh viên, chọn P001.** Nói: giao diện giữ bố cục của v0, cột phải có ba tab.
 2. **Dán code có 3 lỗi** (`data/demo/p001_ba_loi.c`: `sum` chưa khởi tạo, vòng lặp `i <= n`, mảng `a[100]` nhỏ hơn giới hạn đề), chế độ Hybrid, bấm Nộp bài. Trong lúc chờ (khoảng 30 giây với LLM cloud, ngay lập tức ở chế độ luật + KG), giải thích năm bước của Orchestrator.
@@ -71,7 +71,7 @@ Lưu ý: `sum` chưa khởi tạo mang giá trị rác, nên số test đạt c�
 Khoá Azure dùng để gọi Claude và GPT đã hết hạn. Demo vẫn chạy đủ luồng, theo cách sau:
 
 - **Demo trực tiếp ở chế độ "Chỉ luật + KG".** Đặt `LLM_PROVIDERS=` (để trống) trong `.env` rồi `docker compose up -d app`. Chấm bài, khử nhiễu, chẩn đoán bằng luật kèm tri thức KG, lộ trình học, KG viewer, hồ sơ năng lực và chat (định tuyến bằng luật, trả lời từ KG) đều chạy ngay, không phải chờ.
-- **Phần giải thích bằng LLM:** chiếu ảnh chụp lúc chạy với Claude Sonnet (slide 10 và `docs/img/ui/`), hoặc video quay với Ollama (mục 5). Nói rõ: "Khoá LLM trên cloud của nhóm đã hết hạn; khi không có LLM, hệ tự lùi về luật, và đây chính là lý do thiết kế Hybrid có đường dự phòng."
+- **Phần giải thích bằng LLM:** chiếu ảnh chụp lúc chạy với Claude Sonnet (slide 6 và `docs/img/ui/`), hoặc video quay với Ollama (mục 5). Nói rõ: "Khoá LLM trên cloud của nhóm đã hết hạn; khi không có LLM, hệ tự lùi về luật, và đây chính là lý do thiết kế Hybrid có đường dự phòng."
 - **Muốn chạy LLM thật trên máy:** `docker compose --profile ollama up -d`, đặt `LLM_PROVIDERS=ollama` và `OLLAMA_NUM_THREAD=6`. Mỗi lần nộp mất 2–3 phút trên CPU, nên chỉ dùng để quay video, không dùng khi demo trực tiếp.
 - Nếu trong nhóm có ai có khoá Anthropic API cá nhân: đặt `ANTHROPIC_API_KEY=...` và `LLM_PROVIDERS=claude`, xoá hai dòng `ANTHROPIC_FOUNDRY_*` trong `.env`; hệ dùng lại được Claude ngay.
 - Kiểm tra nhanh khi không có LLM: `python scripts/smoke_demo.py --mode rule`.
@@ -88,6 +88,6 @@ Khoá Azure dùng để gọi Claude và GPT đã hết hạn. Demo vẫn chạy
 | Không có mạng hoàn toàn | `docker compose --profile ollama up -d`, đặt `LLM_PROVIDERS=ollama` trong `.env`, `docker compose up -d app`. Ollama chậm (vài phút mỗi bài), nên dùng chế độ rule khi demo |
 | Mọi cách đều hỏng | Chiếu video dự phòng (mục 5) hoặc ảnh chụp trong `docs/img/ui/` |
 
-## 5. Quay video dự phòng (hạn 30/11)
+## 5. Quay video dự phòng (trước buổi tập 7/12)
 
 Quay đúng kịch bản ở mục 3, khoảng 3–4 phút, độ phân giải 1920×1080. Trên Ubuntu có thể dùng OBS hoặc phím tắt quay màn hình của GNOME (Ctrl+Shift+Alt+R). Cắt bớt đoạn chờ LLM. Lưu video ngoài repo (file lớn) và mang theo bản sao trên USB.
