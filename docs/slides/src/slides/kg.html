@@ -1,0 +1,25 @@
+<section id="kg">
+<p class="kicker">Hệ thống · Knowledge Graph</p>
+<h2 class="title">KG nối bài làm với cách sửa và khái niệm</h2>
+<div class="row">
+<div class="col">
+<pre class="code rise d1"><span class="hl">StudentCode</span>
+  └─ EXHIBITS {dòng, nguồn, độ tin cậy}
+<span class="hl">BugPattern</span>
+  └─ REMEDIATED_BY
+<span class="hl">PedagogicalAction</span>
+  └─ TEACHES
+<span class="hl">Concept</span> ─ PREREQUISITE_OF → Concept</pre>
+<div class="stats rise d2">
+<div class="card"><p class="num">40</p><p class="txt">khái niệm</p></div>
+<div class="card"><p class="num">23</p><p class="txt">mẫu lỗi</p></div>
+<div class="card"><p class="num">37</p><p class="txt">hành động</p></div>
+</div>
+<p class="lead rise d3">Ontology OWL 2 sinh từ cùng YAML; reasoner tự phân loại lỗi và khái niệm.</p>
+</div>
+<div class="col rise d2">
+<img class="shot" src="img/kg_viewer.png" alt="KG viewer: mẫu lỗi OFF_BY_ONE nối tới khái niệm và hành động sư phạm" style="width:100%;height:640px">
+</div>
+</div>
+<aside>[0:45] Đây là chuỗi đề bài yêu cầu: bài làm thể hiện mẫu lỗi, mẫu lỗi được khắc phục bằng hành động sư phạm, hành động dạy khái niệm, khái niệm có quan hệ tiên quyết. KG hiện có 40 khái niệm, 23 mẫu lỗi, 37 hành động sư phạm, lưu trong Neo4j, kèm một ontology OWL sinh từ cùng nguồn. Ảnh bên phải là KG viewer đang mở lỗi lệch biên: thấy ngay khái niệm liên quan và các cách khắc phục.</aside>
+</section>
