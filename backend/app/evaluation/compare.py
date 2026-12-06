@@ -3,6 +3,11 @@
     python -m backend.app.evaluation.compare                       # cả 4 cấu hình, mọi bài
     python -m backend.app.evaluation.compare --limit 30            # thử nhanh 30 bài
     LLM_PROVIDERS=ollama python -m backend.app.evaluation.compare  # chọn LLM
+    python -m backend.app.evaluation.compare --lopo-rules \
+        --out data/eval/results_lopo.jsonl --report docs/eval_report_lopo.md
+
+`--lopo-rules`: luật khai phá cho bài nộp của bài tập P chỉ học từ 9 bài tập còn lại (không thấy
+P), để số đo của Rule-based và Hybrid không lạc quan do học và thử trên cùng dữ liệu.
 
 Cấu hình (cùng đầu vào: đề bài, mã nguồn, kết quả chấm):
 
@@ -221,6 +226,45 @@ def summarize(results: list[dict], vocab: set[str]) -> dict:
     }
 
 
+def _f1(results: list[dict], vocab: set[str]) -> float:
+    tp = fp = fn = 0
+    for r in results:
+        gold, pred = set(r["gold"]), set(r["pred"]) & vocab
+        tp += len(pred & gold)
+        fp += len(pred - gold)
+        fn += len(gold - pred)
+    return 2 * tp / (2 * tp + fp + fn) if tp else 0.0
+
+
+def bootstrap_f1(
+    by_cfg: dict[str, dict[str, dict]], vocab: set[str], reps: int = 2000, seed: int = 0
+) -> dict:
+    """Khoảng tin cậy 95% của F1 (lấy mẫu lại theo bài nộp) và của hiệu F1 Hybrid − cấu hình khác.
+
+    by_cfg: {cấu hình: {id bài: kết quả}}, mọi cấu hình có cùng tập bài. Lấy mẫu CẶP: mỗi lần
+    lấy lại cùng một tập bài cho mọi cấu hình, nên hiệu F1 phản ánh đúng khác biệt giữa chúng.
+    """
+    ids = sorted(next(iter(by_cfg.values())))
+    rng = random.Random(seed)
+    samples: dict[str, list[float]] = {c: [] for c in by_cfg}
+    for _ in range(reps):
+        pick = [ids[rng.randrange(len(ids))] for _ in ids]
+        for c, rs in by_cfg.items():
+            samples[c].append(_f1([rs[i] for i in pick], vocab))
+
+    def ci(xs):
+        xs = sorted(xs)
+        return xs[int(0.025 * len(xs))], xs[int(0.975 * len(xs)) - 1]
+
+    out = {"f1": {c: ci(xs) for c, xs in samples.items()}, "diff": {}}
+    if "hybrid" in samples:
+        for c in samples:
+            if c != "hybrid":
+                d = [h - x for h, x in zip(samples["hybrid"], samples[c], strict=True)]
+                out["diff"][c] = ci(d)
+    return out
+
+
 def write_report(path: Path, results: list[dict], vocab: set[str], meta: dict) -> dict:
     by_cfg = {c: [r for r in results if r["config"] == c] for c in CONFIGS}
     # chỉ so trên những bài mà MỌI cấu hình đã chạy, để các cột so được với nhau
@@ -256,7 +300,29 @@ def write_report(path: Path, results: list[dict], vocab: set[str], meta: dict) -
             f"| {names[c]} | {s['precision']:.2f} | {s['recall']:.2f} | {s['f1']:.2f} | "
             f"{pct(s['exact'])} | {pct(s['line_acc'])} | {s['outside_vocab']} |"
         )
+    boot = bootstrap_f1(
+        {c: {r["id"]: r for r in rs if r["id"] in common} for c, rs in by_cfg.items() if rs},
+        vocab,
+    )
     out += [
+        "",
+        "### Khoảng tin cậy 95% của F1 (bootstrap 2000 lần theo bài nộp)",
+        "",
+        "| Cấu hình | F1 | Khoảng tin cậy 95% | Hybrid − cấu hình này |",
+        "|---|---|---|---|",
+    ]
+    for c, s in stats.items():
+        lo, hi = boot["f1"][c]
+        diff = "–"
+        if c in boot["diff"]:
+            dlo, dhi = boot["diff"][c]
+            sign = "có ý nghĩa" if dlo > 0 or dhi < 0 else "chưa có ý nghĩa"
+            diff = f"[{dlo:+.2f}, {dhi:+.2f}] ({sign})"
+        out.append(f"| {names[c]} | {s['f1']:.2f} | [{lo:.2f}, {hi:.2f}] | {diff} |")
+    out += [
+        "",
+        "Hiệu F1 tính trên cùng các lần lấy mẫu; khoảng không chứa 0 thì khác biệt có ý nghĩa ở "
+        "mức 95%.",
         "",
         "## Độ tin cậy và chi phí",
         "",
@@ -298,9 +364,15 @@ def write_report(path: Path, results: list[dict], vocab: set[str], meta: dict) -
         "`docs/rubric_report.md`.",
         '- "Nghi lộ lời giải" là kiểm tra tự động thô (từ 3 dòng trông như code trong lời giải '
         "thích); cần người đọc lại các trường hợp bị đánh dấu.",
-        "- Rule-based và Hybrid dùng luật khử nhiễu khai phá từ chính tập dữ liệu này, nên số đo "
-        "trên đây lạc quan (đánh giá trên dữ liệu đã học). Số đo trên bài chưa thấy: xem phần "
-        "leave-one-problem-out trong `docs/mining_report.md`.",
+        (
+            "- Luật khử nhiễu cho bài nộp của mỗi bài tập chỉ học từ các bài tập còn lại "
+            "(leave-one-problem-out), nên Rule-based và Hybrid không được lợi từ việc học và thử "
+            "trên cùng dữ liệu."
+            if meta.get("lopo")
+            else "- Rule-based và Hybrid dùng luật khử nhiễu khai phá từ chính tập dữ liệu này, "
+            "nên số đo trên đây lạc quan (đánh giá trên dữ liệu đã học). Số đo không bị ảnh hưởng: "
+            "chạy với `--lopo-rules` (`docs/eval_report_lopo.md`)."
+        ),
         '- "Dòng đúng" so với dòng bị cài lỗi; công cụ thường báo dòng lỗi biểu hiện (ví dụ bỏ '
         "`= 0` ở dòng khai báo nhưng gcc báo ở dòng cộng dồn), nên chỉ số này thấp hơn thực tế.",
         "- Lỗi do máy cài vào lời giải mẫu, chưa phải bài làm thật của sinh viên.",
@@ -322,14 +394,31 @@ def main(argv=None) -> int:
     ap.add_argument("--configs", default=",".join(CONFIGS))
     ap.add_argument("--limit", type=int, default=None, help="chỉ chạy N bài (lấy mẫu đều)")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument(
+        "--lopo-rules",
+        action="store_true",
+        help="luật khai phá cho mỗi bài tập chỉ học từ các bài tập còn lại",
+    )
     args = ap.parse_args(argv)
 
-    records = sample(load_records(args.input), args.limit, args.seed)
-    vocab = {b for r in load_records(args.input) for b in r["labels"]}
+    all_records = load_records(args.input)
+    records = sample(all_records, args.limit, args.seed)
+    vocab = {b for r in all_records for b in r["labels"]}
     configs = [c.strip() for c in args.configs.split(",") if c.strip()]
     kb = KnowledgeBase.load(ROOT / "knowledge", ROOT / "data/problems")
     catalog = Catalog(ROOT / "knowledge/bug_patterns.yaml")
     mined = MinedRules.load(ROOT / "knowledge/mined_rules.yaml")
+    mined_for = lambda pid: mined  # noqa: E731
+    if args.lopo_rules:
+        from ..mining.mine import mine_dicts
+
+        per_problem = {
+            pid: MinedRules(mine_dicts([r for r in all_records if r["problem_id"] != pid]))
+            for pid in sorted({r["problem_id"] for r in records})
+        }
+        mined_for = per_problem.__getitem__
+        sizes = ", ".join(f"{p}: {len(m)}" for p, m in per_problem.items())
+        print(f"Luật khử nhiễu leave-one-problem-out ({sizes})", file=sys.stderr)
     problems = ProblemRepository(ROOT / "data/problems")
     llm = make_llm()
     llm_name = llm.name if llm else None
@@ -356,7 +445,7 @@ def main(argv=None) -> int:
     )
     with args.out.open("a", encoding="utf-8") as f:
         for i, (rec, c) in enumerate(todo, 1):
-            res = run_one(rec, c, agent, mined, problems)
+            res = run_one(rec, c, agent, mined_for(rec["problem_id"]), problems)
             res["llm"] = llm_name if c in NEEDS_LLM else None
             f.write(json.dumps(res, ensure_ascii=False) + "\n")
             f.flush()
@@ -373,7 +462,8 @@ def main(argv=None) -> int:
         for r in load_records(args.out)
         if r["id"] in ids and (r["config"] not in NEEDS_LLM or r.get("llm") == llm_name)
     ]
-    stats = write_report(args.report, results, vocab, {"input": args.input.name, "llm": llm_name})
+    meta = {"input": args.input.name, "llm": llm_name, "lopo": args.lopo_rules}
+    stats = write_report(args.report, results, vocab, meta)
     for c, s in stats.items():
         print(
             f"{c:9s} P {s['precision']:.2f} R {s['recall']:.2f} F1 {s['f1']:.2f} "

@@ -1,0 +1,24 @@
+<section id="kien-truc">
+<p class="kicker">Hệ thống · v1</p>
+<h2 class="title">Orchestrator: năm bước cho mỗi lần nộp</h2>
+<div class="flow rise d1">
+<div class="card step"><p class="tag">GRADING</p><h3>Chấm bài</h3><p class="txt">judge v0</p></div>
+<x-shape kind="arrow-right" class="arrow" style="background:#e2622f"></x-shape>
+<div class="card step"><p class="tag">MINED RULES</p><h3>Khử nhiễu</h3><p class="txt">luật khai phá</p></div>
+<x-shape kind="arrow-right" class="arrow" style="background:#e2622f"></x-shape>
+<div class="card step"><p class="tag">KG</p><h3>Cập nhật KG</h3><p class="txt">log → Neo4j</p></div>
+<x-shape kind="arrow-right" class="arrow" style="background:#e2622f"></x-shape>
+<div class="card step"><p class="tag">DIAGNOSIS</p><h3>Chẩn đoán</h3><p class="txt">luật + KG + LLM</p></div>
+<x-shape kind="arrow-right" class="arrow" style="background:#e2622f"></x-shape>
+<div class="card step"><p class="tag">LEARNING PATH</p><h3>Lộ trình</h3><p class="txt">suy luận trên KG</p></div>
+</div>
+<div style="height:40px"></div>
+<div class="row" style="flex:none">
+<div class="card col rise d2"><h3>Chat Agent</h3><p class="txt">Định tuyến câu hỏi tiếng Việt tới agent phù hợp, không cần LLM.</p></div>
+<div class="card col rise d3"><h3>Tri thức và log</h3><p class="txt">Neo4j + ontology OWL; SQLite lưu bài nộp và chẩn đoán.</p></div>
+<div class="card col rise d4"><h3>Lớp trung gian LLM</h3><p class="txt">Claude, GPT trên Azure, Ollama local; lỗi thì thử provider sau.</p></div>
+</div>
+<div style="flex:1"></div>
+<p class="lead rise d5">Mỗi bước ghi trace và có đường dự phòng: Neo4j tắt thì đọc tri thức từ YAML, LLM lỗi thì giải thích bằng luật. Sinh viên luôn nhận được ít nhất kết quả chấm.</p>
+<aside>[1:00] Mỗi lần nộp bài đi qua một Orchestrator năm bước, mỗi bước là một agent. Một: chấm bài trong sandbox, dùng lại bộ chấm của v0. Hai: khử nhiễu, bỏ các cảnh báo chỉ là hệ quả của lỗi gốc, bằng luật khai phá từ log. Ba: ghi bài nộp vào Knowledge Graph. Bốn: chẩn đoán, kết hợp luật, KG và LLM. Năm: gợi ý lộ trình học bằng suy luận trên KG. Bên cạnh là Chat Agent để hỏi đáp. Ý quan trọng nhất: mỗi bước đều có đường dự phòng. Neo4j tắt thì đọc tri thức từ file, LLM lỗi thì giải thích bằng luật, nên sinh viên luôn nhận được kết quả.</aside>
+</section>

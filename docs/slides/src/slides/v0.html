@@ -1,0 +1,15 @@
+<section id="v0">
+<p class="kicker">Hệ thống · v0</p>
+<h2 class="title">Hệ nền v0: chấm bài và báo lỗi bằng luật</h2>
+<div class="row">
+<div class="col">
+<div class="card rise d1"><p class="tag">1 · SANDBOX</p><p class="txt">Mỗi lần chạy là một container Docker: tắt mạng, giới hạn RAM, CPU, số tiến trình, không chạy bằng root.</p></div>
+<div class="card rise d2"><p class="tag">2 · CHẤM BÀI</p><p class="txt">Biên dịch, chạy test, trả AC / WA / CE / RE / TLE / MLE và điểm.</p></div>
+<div class="card rise d3"><p class="tag">3 · BÁO LỖI</p><p class="txt">gcc, cppcheck, ASan/UBSan và 10 luật tự viết, quy về 23 mã lỗi chung; mỗi mã một câu gợi ý cố định.</p></div>
+</div>
+<div class="col col-wide rise d2">
+<img class="shot" src="img/ui_v0.png" alt="Giao diện v0: danh sách bài, ô code, kết quả chấm và lỗi kèm gợi ý cố định" style="width:100%;height:620px">
+</div>
+</div>
+<aside>v0 là một luồng cố định: chạy code trong sandbox Docker, chấm theo test, rồi gom lỗi từ gcc, cppcheck, sanitizer và các luật tự viết về một danh mục 23 mã lỗi. Mỗi mã có đúng một câu gợi ý, giống nhau cho mọi bài. Trong ảnh: một bài có 4 lỗi được báo, nhưng gợi ý chung chung và có cảnh báo trùng. Đây là mốc để so sánh với v1.</aside>
+</section>

@@ -1,0 +1,21 @@
+<section id="demo" class="dark">
+<p class="kicker">Demo</p>
+<h2 class="title">Một lần nộp bài đi qua cả hệ thống</h2>
+<div class="row">
+<div class="col">
+<ol class="pts rise d1">
+<li>Nộp P001 có 3 lỗi cài sẵn</li>
+<li>Xem trace 5 bước và chẩn đoán</li>
+<li>Mở một khái niệm trên KG viewer</li>
+<li>Hỏi trợ lý một câu</li>
+<li>Xem hồ sơ năng lực</li>
+</ol>
+<div style="flex:1"></div>
+<p class="lead rise d2">Chạy bằng <span class="mono">docker compose up</span> · localhost:8000</p>
+</div>
+<div class="col col-wide rise d2">
+<img class="shot" src="img/ui_v1.png" alt="Tab Kết quả của v1: trace năm bước, chẩn đoán từng lỗi và lộ trình gợi ý" style="width:100%;height:660px">
+</div>
+</div>
+<aside>[3:00] Chuyển sang trình duyệt, localhost:8000; kịch bản từng bước ở docs/kich_ban_thuyet_trinh.md. 0:00 chọn P001. 0:15 dán data/demo/p001_ba_loi.c, nộp: ba lỗi là biến tổng chưa khởi tạo, vòng lặp chạy quá một phần tử, mảng nhỏ hơn giới hạn đề. 0:30 thanh trace: năm agent, mỗi bước có thời gian. 0:45 từng lỗi: đúng dòng, vì sao sai, hướng sửa, không đưa sẵn code đúng. 1:30 lộ trình, bấm một khái niệm để mở KG viewer. 2:00 hỏi trợ lý: Vì sao biến sum phải gán bằng 0 trước vòng lặp? 2:30 hồ sơ năng lực. 2:50 quay lại slide. Nhớ nói: khoá LLM trên cloud đã hết hạn nên hệ đang tự lùi về luật, đúng thiết kế dự phòng; ảnh trên slide là kết quả khi có Claude. Demo hỏng thì chiếu video dự phòng.</aside>
+</section>

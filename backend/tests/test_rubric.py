@@ -138,3 +138,32 @@ def test_two_judges_each_get_a_section_and_agreement(files, monkeypatch):
     report = (files / "report.md").read_text()
     assert "LLM-as-judge (fake:judge)" in report and "LLM-as-judge (fake:other)" in report
     assert "Độ khớp giữa hai giám khảo: fake:judge và fake:other" in report
+
+
+def test_two_human_graders_are_averaged_and_compared(files, monkeypatch):
+    monkeypatch.setattr(rubric, "make_llm", lambda: FallbackLLM([FakeJudge()]))
+    rubric.main(args(files))
+    rubric.main(args(files, "--export-human", "3"))
+    with (files / "human.csv").open(encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    key = json.loads((files / "key.json").read_text())
+    for who, hybrid, other in (("an", "5", "1"), ("binh", "5", "3")):
+        filled = [
+            {
+                **r,
+                **dict.fromkeys(
+                    rubric.CRITERIA, hybrid if key[r["ma"]]["config"] == "hybrid" else other
+                ),
+            }
+            for r in rows
+        ]
+        with (files / f"human_{who}.csv").open("w", encoding="utf-8-sig", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(filled)
+    assert rubric.main(args(files, "--report-only")) == 0
+    report = (files / "report.md").read_text()
+    assert "Độ khớp giữa hai người chấm: an và binh" in report
+    assert "Người chấm (trung bình của 2 người), 3 bài" in report
+    # hybrid 5 với cả hai người; cấu hình khác trung bình (1 + 3) / 2 = 2
+    assert "| Hybrid | 3 | 5.00" in report and "| Rule-based | 3 | 2.00" in report

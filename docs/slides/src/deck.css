@@ -1,0 +1,99 @@
+:root {
+  --navy: #16213a;
+  --navy-2: #22304f;
+  --paper: #f5f3ee;
+  --card: #fbfaf7;
+  --line: #e0dbd0;
+  --ink: #1a1d24;
+  --muted: #545a66;
+  --soft: #c9cfdc;
+  --orange: #e2622f;
+  --blue: #2a78d6;
+  --code-bg: #0f1724;
+  --code-ink: #e6edf3;
+}
+
+section {
+  padding: 128px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Be Vietnam Pro", sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+section.dark { background: var(--navy); color: var(--paper); }
+section.accent { background: var(--orange); color: var(--navy); }
+section.has-foot { padding: 128px 128px 160px; }
+
+.kicker {
+  font-size: 24px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--orange); margin: 0 0 20px;
+}
+section.accent .kicker { color: var(--navy); }
+.title { font-size: 64px; font-weight: 700; line-height: 1.12; margin: 0 0 48px; }
+.lead { font-size: 30px; line-height: 1.45; margin: 0; color: var(--muted); }
+section.dark .lead { color: var(--soft); }
+.foot {
+  position: absolute; left: 128px; bottom: 64px; width: 1664px;
+  font-size: 24px; color: var(--muted); margin: 0;
+}
+section.dark .foot { color: var(--soft); }
+
+.row { display: flex; gap: 48px; flex: 1; min-height: 0; }
+.col { flex: 1; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.col-wide { flex: 1.5; }
+
+.card {
+  background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 28px 32px;
+}
+.card h3 { font-size: 32px; font-weight: 700; margin: 0 0 10px; line-height: 1.2; }
+.card .txt { font-size: 26px; line-height: 1.45; margin: 0; color: var(--muted); }
+.card .num { font-size: 64px; font-weight: 700; line-height: 1; color: var(--orange); margin: 0 0 8px; }
+.card .tag {
+  font-size: 24px; font-weight: 600; color: var(--blue); margin: 0 0 8px; letter-spacing: 0.04em;
+}
+section.dark .card { background: var(--navy-2); border-color: #34446a; }
+section.dark .card .txt { color: var(--soft); }
+
+.pts { margin: 0; padding-left: 36px; font-size: 30px; line-height: 1.45; }
+.pts li { margin: 0 0 18px; }
+.pts b { color: var(--ink); }
+
+.code {
+  font-family: "JetBrains Mono", monospace; font-size: 24px; line-height: 1.5;
+  background: var(--code-bg); color: var(--code-ink); border-radius: 12px; padding: 24px 28px; margin: 0;
+}
+.mono { font-family: "JetBrains Mono", monospace; }
+.hl { color: var(--orange); font-weight: 600; }
+
+.shot {
+  width: 100%; height: 100%; object-fit: contain; background: #ffffff;
+  border: 2px solid var(--line); border-radius: 12px;
+}
+.chart { width: 100%; height: 100%; object-fit: contain; border-radius: 12px; background: #fcfcfb; }
+
+table.tbl { width: 100%; border-collapse: collapse; font-size: 26px; line-height: 1.35; }
+table.tbl th {
+  text-align: left; font-weight: 700; padding: 14px 18px; background: var(--navy); color: var(--paper);
+}
+table.tbl td { padding: 14px 18px; border-bottom: 2px solid var(--line); vertical-align: top; }
+table.tbl td.k { font-weight: 600; width: 22%; }
+
+.stats { display: flex; gap: 24px; }
+.stats .card { flex: 1; }
+
+.flow { display: flex; align-items: stretch; gap: 0; }
+.flow .step { flex: 1; text-align: center; }
+.arrow { width: 48px; height: 32px; align-self: center; flex: none; }
+
+/* chuyển động khi slide xuất hiện: rule thường là trạng thái cuối */
+.rise { animation: rise 0.5s ease-out both; }
+.d1 { animation-delay: 0.1s; }
+.d2 { animation-delay: 0.25s; }
+.d3 { animation-delay: 0.4s; }
+.d4 { animation-delay: 0.55s; }
+.d5 { animation-delay: 0.7s; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}

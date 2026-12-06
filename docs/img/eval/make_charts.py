@@ -91,15 +91,15 @@ def main(out):
         unit,
         two,
     )
-    # F1 theo LLM: Sonnet (30 bài, 10 bài tập) và Ollama (30 bài, 3 bài tập, Hybrid bản 1)
+    # F1 theo LLM: Sonnet và Ollama trên cùng 30 bài (seed 0)
     chart(
         out,
         "f1_by_llm.png",
         (7.2, 3.4),
         "F1 xác định lỗi theo LLM",
         CONFIGS,
-        [[0.69, 0.87, 0.96, 0.95], [0.69, 0.88, 0.41, 0.88]],
-        ["Claude Sonnet 4.6", "Ollama qwen2.5 7B (bản sơ bộ)"],
+        [[0.69, 0.87, 0.96, 0.95], [0.69, 0.87, 0.48, 0.86]],
+        ["Claude Sonnet 4.6", "Ollama qwen2.5 7B (local, CPU)"],
         1.12,
         unit,
         two,
