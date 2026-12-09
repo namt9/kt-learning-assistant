@@ -1,6 +1,6 @@
 """Sinh báo cáo cuối kỳ (Word) từ số liệu trong repo. Cần python-docx và matplotlib.
 
-    python docs/bao_cao/build_report.py      # -> docs/bao_cao/Bao_cao_Project1_Nhom5.docx
+    python docs/bao_cao/build_report.py      # -> docs/bao_cao/Bao_cao_Project1_Nhom1.docx
 
 Số liệu đánh giá đọc từ các báo cáo sinh tự động (docs/eval_report*.md), nên chạy lại đánh giá
 rồi chạy lại script này là báo cáo cập nhật theo. Sau khi nhóm đã sửa tay file Word thì KHÔNG chạy
@@ -23,7 +23,7 @@ from docx.oxml.ns import qn  # noqa: E402
 from docx.shared import Cm, Pt, RGBColor  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "docs/bao_cao/Bao_cao_Project1_Nhom5.docx"
+OUT = ROOT / "docs/bao_cao/Bao_cao_Project1_Nhom1.docx"
 IMG = ROOT / "docs/img"
 FONT = "Times New Roman"
 NAMES = {"v0: công cụ thô": "v0", "Rule-based": "rule", "LLM thuần": "llm_only", "Hybrid": "hybrid"}
@@ -325,7 +325,7 @@ def cover(rep: Report) -> None:
     line("TRỢ LÝ HỌC TẬP THÔNG MINH CHO LẬP TRÌNH C/C++", 18, True)
     line("sử dụng Multi-Agent và Knowledge Graph", 15, True, after=8)
     line("(Project 1: mở rộng hệ hỗ trợ giải bài tập lập trình do nhóm tự xây)", 12, after=60)
-    line("Nhóm 5", 13, True, after=8)
+    line("Nhóm 1", 13, True, after=8)
     t = rep.table(
         [["Mã", "Họ tên", "MSSV", "Vai trò"]]
         + [
@@ -339,7 +339,7 @@ def cover(rep: Report) -> None:
         size=11.5,
     )
     del t
-    line("Giảng viên hướng dẫn: [Họ tên giảng viên]", 13, before=30)
+    line("Giảng viên: PGS.TS Nguyễn Đình Hiển", 13, before=30)
     line("Tháng 12/2026", 13, before=50)
 
 

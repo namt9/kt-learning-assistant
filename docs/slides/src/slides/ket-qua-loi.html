@@ -12,5 +12,6 @@
 <div class="card rise d4"><p class="num">44% → 100%</p><p class="txt">Recall OFF_BY_ONE: Rule → Hybrid</p></div>
 </div>
 </div>
+<p class="pgno">7</p>
 <aside>[1:15] Nhóm đánh giá trên 30 bài có lỗi cài sẵn, so bốn cấu hình. Từ v0 sang luật, precision tăng từ 0.60 lên 0.97, vì phần lớn cảnh báo thừa của v0 là hệ quả của một lỗi gốc, và luật khử nhiễu bỏ đúng chúng. Thêm LLM, recall tăng từ 0.79 lên 0.98. Rõ nhất là lỗi lệch biên vòng lặp: công cụ chỉ bắt được 44%, Hybrid bắt được 100%. Với LLM mạnh, Hybrid ngang LLM thuần, F1 0.95 so với 0.96. Nhưng khi đổi sang một LLM nhỏ chạy trên máy, LLM thuần tụt còn 0.48, còn Hybrid vẫn giữ 0.86 nhờ phần luật.</aside>
 </section>

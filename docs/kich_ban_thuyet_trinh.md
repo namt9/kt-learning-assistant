@@ -22,7 +22,7 @@ Phân công gợi ý (nhóm đổi tuỳ ý): một người nói slide 1–5, m
 
 ## Slide 1 · Bìa (0:20)
 
-> Chào thầy cô và các bạn. Nhóm 5 xin trình bày Project 1: trợ lý học tập cho lập trình C/C++ dùng Multi-Agent và Knowledge Graph. Nhóm không có sẵn hệ cũ, nên đã tự xây hệ nền v0 trước, rồi mở rộng thành v1.
+> Chào thầy cô và các bạn. Nhóm 1 xin trình bày Project 1: trợ lý học tập cho lập trình C/C++ dùng Multi-Agent và Knowledge Graph. Nhóm không có sẵn hệ cũ, nên đã tự xây hệ nền v0 trước, rồi mở rộng thành v1.
 
 ## Slide 2 · Vấn đề (0:40)
 
