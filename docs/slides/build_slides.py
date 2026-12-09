@@ -1,7 +1,7 @@
 """Dựng bộ slide thành một file HTML duy nhất, chạy offline.
 
 Nguồn nằm trong docs/slides/src (mỗi slide một file, deck.json giữ thứ tự). Ảnh và font được nhúng
-vào file, nên chỉ cần mang theo một file Slide_Nhom5.html.
+vào file, nên chỉ cần mang theo một file Slide_Nhom1.html.
 
     python docs/slides/build_slides.py
 """
@@ -15,7 +15,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "src"
-OUT = HERE / "Slide_Nhom5.html"
+OUT = HERE / "Slide_Nhom1.html"
 
 ARROW = (
     '<svg class="arrow" viewBox="0 0 48 32" aria-hidden="true">'

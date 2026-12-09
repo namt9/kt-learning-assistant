@@ -35,7 +35,7 @@ section.accent .kicker { color: var(--navy); }
 section.dark .lead { color: var(--soft); }
 .foot {
   position: absolute; left: 128px; bottom: 64px; width: 1664px;
-  font-size: 24px; color: var(--muted); margin: 0;
+  font-size: 24px; color: var(--muted); margin: 0; width: 1480px;
 }
 section.dark .foot { color: var(--soft); }
 
@@ -97,3 +97,11 @@ table.tbl td.k { font-weight: 600; width: 22%; }
   from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: none; }
 }
+
+/* số trang ở góc phải dưới */
+.pgno {
+  position: absolute; right: 128px; bottom: 64px; margin: 0;
+  font-size: 24px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+section.dark .pgno { color: var(--soft); }
+section.accent .pgno { color: var(--navy); }
