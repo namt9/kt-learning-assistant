@@ -29,10 +29,9 @@ def submit(base, mode, file):
         "problem_id": "P001",
         "language": "c",
         "source_code": (DEMO / file).read_text(encoding="utf-8"),
-        "mode": mode,
     }
     t = time.time()
-    r = call(base, "/tutor/submit", body)
+    r = call(base, f"/tutor/submit?mode={mode}", body)
     return r, time.time() - t
 
 
