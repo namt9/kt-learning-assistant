@@ -1,0 +1,18 @@
+<section id="thuc-nghiem">
+<p class="kicker">Đánh giá</p>
+<h2 class="title">Đánh giá trên benchmark có nhãn</h2>
+<div class="stats rise d1">
+<div class="card"><p class="num">270</p><p class="txt">bài lỗi có nhãn</p></div>
+<div class="card"><p class="num">10</p><p class="txt">bài tập C</p></div>
+<div class="card"><p class="num">19</p><p class="txt">toán tử cài lỗi</p></div>
+<div class="card"><p class="num">30</p><p class="txt">bài để so sánh</p></div>
+</div>
+<div style="height:32px"></div>
+<div class="row" style="flex:none">
+<div class="card col rise d2"><h3>Bốn cấu hình</h3><p class="txt">v0 công cụ thô · Rule-based · LLM thuần · Hybrid. LLM: Claude Sonnet 4.6, chạy lại với Ollama qwen2.5 7B trên cùng 30 bài.</p></div>
+<div class="card col rise d3"><h3>Độ đo</h3><p class="txt">Precision, recall, F1 trên mã lỗi; chỉ đúng dòng (lệch ≤ 1); thời gian. Rubric 5 tiêu chí, 2 giám khảo LLM chấm mù, cộng người chấm.</p></div>
+</div>
+<div style="flex:1"></div>
+<p class="lead rise d4">Không có log thật nên lỗi được cài có chủ đích vào lời giải mẫu: biết trước lỗi nào ở dòng nào.</p>
+<aside>Không có log thật của sinh viên, nên nhóm tạo benchmark bằng cách cài lỗi có chủ đích vào lời giải mẫu: bỏ dấu &, đổi nhỏ hơn thành nhỏ hơn hoặc bằng, bỏ khởi tạo, free sớm... Nhờ vậy biết chính xác lỗi nào ở dòng nào. 270 bài dùng để khai phá luật; 30 bài lấy mẫu đều theo bài tập dùng để so sánh bốn cấu hình, vì mỗi lượt LLM tốn thời gian và chi phí. Chất lượng giải thích chấm theo rubric năm tiêu chí: đúng, cụ thể, dễ hiểu, hướng dẫn mà không đưa lời giải, không bịa.</aside>
+</section>

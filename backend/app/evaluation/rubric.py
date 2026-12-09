@@ -8,9 +8,10 @@
 data/mined/mutants.jsonl (code, lỗi thật đã cài). Giám khảo KHÔNG biết lời giải thích đến từ cấu
 hình nào. Kết quả: data/eval/rubric.jsonl (chạy tiếp được khi bị ngắt), docs/rubric_report.md.
 
-Người chấm: mở data/eval/human_rubric.csv (Excel / Google Sheets), điền điểm 1–5 vào các cột
-tiêu chí, lưu lại dạng CSV rồi chạy --report-only. Khoá giải mã (bài nào của cấu hình nào) nằm
-riêng trong data/eval/human_key.json, người chấm không mở file này.
+Người chấm: mỗi người chép data/eval/human_rubric.csv thành human_rubric_<tên>.csv (cùng thư
+mục), mở bằng Excel / Google Sheets, điền điểm 1–5 vào các cột tiêu chí, lưu lại dạng CSV rồi chạy
+--report-only. Nhiều người chấm thì báo cáo lấy điểm trung bình và đo độ khớp giữa họ. Khoá giải mã
+(bài nào của cấu hình nào) nằm riêng trong data/eval/human_key.json, người chấm không mở file này.
 """
 
 from __future__ import annotations
@@ -211,6 +212,29 @@ def load_human(csv_path: Path, key_path: Path) -> list[dict]:
     return out
 
 
+def load_humans(csv_path: Path, key_path: Path) -> dict[str, list[dict]]:
+    """Phiếu gốc và mọi bản sao `<tên phiếu>_<người chấm>.csv` cạnh nó; bỏ phiếu chưa điền."""
+    paths = [csv_path, *sorted(csv_path.parent.glob(f"{csv_path.stem}_*.csv"))]
+    out = {}
+    for p in paths:
+        name = p.stem.removeprefix(csv_path.stem).lstrip("_") or "người chấm"
+        if scores := load_human(p, key_path):
+            out[name] = scores
+    return out
+
+
+def mean_scores(groups: list[list[dict]]) -> list[dict]:
+    """Điểm trung bình của nhiều người chấm cho mỗi (bài, cấu hình)."""
+    acc: dict[tuple, list[dict]] = {}
+    for scores in groups:
+        for s in scores:
+            acc.setdefault((s["id"], s["config"]), []).append(s)
+    return [
+        {**ss[0], **{k: statistics.fmean(s[k] for s in ss) for k in CRITERIA}}
+        for ss in acc.values()
+    ]
+
+
 # ------------------------------------------------------------ báo cáo
 
 
@@ -298,8 +322,11 @@ def judge_section(scores: list[dict], judge: str) -> list[str]:
 
 
 def write_report(
-    path: Path, by_judge: dict[str, list[dict]], human: list[dict], gen: str | None
+    path: Path, by_judge: dict[str, list[dict]], humans: dict[str, list[dict]], gen: str | None
 ) -> None:
+    """humans: {tên người chấm: điểm}. Nhiều người thì lấy trung bình và đo độ khớp giữa họ."""
+    names = list(humans)
+    human = mean_scores(list(humans.values()))
     out = [
         "# Chất lượng lời giải thích (rubric)",
         "",
@@ -322,8 +349,13 @@ def write_report(
                 f"Độ khớp giữa hai giám khảo: {a} và {b}",
                 "cả hai giám khảo chấm",
             )
+    for i, a in enumerate(names):
+        for b in names[i + 1 :]:
+            title = f"Độ khớp giữa hai người chấm: {a} và {b}"
+            out += agreement(humans[a], humans[b], title, "cả hai người chấm")
     if human:
-        out += table(human, f"Người chấm, {len({h['id'] for h in human})} bài")
+        who = f"trung bình của {len(names)} người" if len(names) > 1 else "1 người"
+        out += table(human, f"Người chấm ({who}), {len({h['id'] for h in human})} bài")
         for judge, scores in by_judge.items():
             out += agreement(
                 human, scores, f"Độ khớp giữa người chấm và {judge}", "cả hai bên chấm"
@@ -381,8 +413,8 @@ def main(argv=None) -> int:
         for s in load_records(args.out):
             if s["gen_llm"] in (gen, None):
                 by_judge.setdefault(s["judge"], []).append(s)
-    human = load_human(args.human_csv, args.human_key)
-    write_report(args.report, by_judge, human, gen)
+    humans = load_humans(args.human_csv, args.human_key)
+    write_report(args.report, by_judge, humans, gen)
     print(f"Báo cáo -> {args.report}")
     return 0
 

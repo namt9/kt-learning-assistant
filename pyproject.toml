@@ -11,3 +11,5 @@ testpaths = ["backend/tests"]
 [tool.ruff.lint.per-file-ignores]
 # output mẫu của công cụ và mã C mẫu để nguyên cho dễ đọc
 "backend/tests/**" = ["E501"]
+# văn bản báo cáo tiếng Việt: chuỗi dài, ngắt dòng làm khó sửa nội dung
+"docs/bao_cao/**" = ["E501"]

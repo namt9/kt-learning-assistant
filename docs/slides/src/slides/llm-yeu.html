@@ -1,0 +1,15 @@
+<section id="llm-yeu" class="accent">
+<p class="kicker">Đánh giá · Ảnh hưởng của LLM</p>
+<h2 class="title" style="width:1500px">Với LLM nhỏ chạy local, phần luật giữ cho hệ thống dùng được</h2>
+<div class="row">
+<div class="col col-wide rise d1">
+<img class="chart" src="img/f1_by_llm.png" alt="F1 theo LLM trên cùng 30 bài: với Sonnet 4.6, LLM thuần 0.96 và Hybrid 0.95; với qwen2.5 7B, LLM thuần 0.48 và Hybrid 0.86, Rule-based 0.87" style="width:100%;height:440px">
+</div>
+<div class="col">
+<div class="card rise d2"><p class="num">0.48</p><p class="txt">F1 của LLM thuần với qwen2.5 7B, khoảng 2 phút mỗi bài trên CPU</p></div>
+<div class="card rise d3"><p class="num">0.86</p><p class="txt">F1 của Hybrid với cùng model, ngang Rule-based (0.87)</p></div>
+</div>
+</div>
+<p class="lead rise d4" style="color:#16213a">Cùng 30 bài, cùng phiên bản Hybrid. Hybrid − LLM thuần: KTC 95% [+0.26, +0.50].</p>
+<aside>Với LLM mạnh như Sonnet, LLM thuần tự xác định lỗi rất tốt và Hybrid chỉ ngang. Khi đổi sang LLM nhỏ chạy trên máy, không cần mạng, trên đúng 30 bài đó: LLM thuần chỉ còn F1 0.48, mỗi bài khoảng hai phút; Hybrid vẫn giữ 0.86, ngang phần luật, vì lỗi LLM đề xuất chỉ được giữ khi mã lỗi có trong KG và chỉ đúng dòng có thật. Khác biệt giữa Hybrid và LLM thuần có ý nghĩa thống kê.</aside>
+</section>

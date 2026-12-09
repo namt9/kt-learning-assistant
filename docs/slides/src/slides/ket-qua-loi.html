@@ -1,0 +1,16 @@
+<section id="ket-qua-loi">
+<p class="kicker">Đánh giá · Xác định lỗi</p>
+<h2 class="title">Luật nâng precision, LLM nâng recall</h2>
+<div class="row">
+<div class="col col-wide rise d1">
+<img class="chart" src="img/prf_sonnet.png" alt="Precision, recall, F1: v0 0.60/0.81/0.69, Rule-based 0.97/0.79/0.87, LLM thuần 0.96/0.96/0.96, Hybrid 0.92/0.98/0.95" style="width:100%;height:520px">
+<p class="lead">30 bài, Claude Sonnet 4.6. Hybrid ngang LLM thuần: F1 0.95 so với 0.96.</p>
+</div>
+<div class="col">
+<div class="card rise d2"><p class="num">0.60 → 0.97</p><p class="txt">Precision, nhờ luật khử nhiễu</p></div>
+<div class="card rise d3"><p class="num">0.79 → 0.98</p><p class="txt">Recall, nhờ LLM đề xuất thêm</p></div>
+<div class="card rise d4"><p class="num">44% → 100%</p><p class="txt">Recall OFF_BY_ONE: Rule → Hybrid</p></div>
+</div>
+</div>
+<aside>[1:15] Nhóm đánh giá trên 30 bài có lỗi cài sẵn, so bốn cấu hình. Từ v0 sang luật, precision tăng từ 0.60 lên 0.97, vì phần lớn cảnh báo thừa của v0 là hệ quả của một lỗi gốc, và luật khử nhiễu bỏ đúng chúng. Thêm LLM, recall tăng từ 0.79 lên 0.98. Rõ nhất là lỗi lệch biên vòng lặp: công cụ chỉ bắt được 44%, Hybrid bắt được 100%. Với LLM mạnh, Hybrid ngang LLM thuần, F1 0.95 so với 0.96. Nhưng khi đổi sang một LLM nhỏ chạy trên máy, LLM thuần tụt còn 0.48, còn Hybrid vẫn giữ 0.86 nhờ phần luật.</aside>
+</section>

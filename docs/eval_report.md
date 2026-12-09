@@ -15,6 +15,17 @@
 | LLM thuần | 0.96 | 0.96 | 0.96 | 87% | 91% | 0 |
 | Hybrid | 0.92 | 0.98 | 0.95 | 87% | 72% | 5 |
 
+### Khoảng tin cậy 95% của F1 (bootstrap 2000 lần theo bài nộp)
+
+| Cấu hình | F1 | Khoảng tin cậy 95% | Hybrid − cấu hình này |
+|---|---|---|---|
+| v0: công cụ thô | 0.69 | [0.61, 0.78] | [+0.14, +0.36] (có ý nghĩa) |
+| Rule-based | 0.87 | [0.81, 0.93] | [+0.01, +0.15] (có ý nghĩa) |
+| LLM thuần | 0.96 | [0.91, 0.99] | [-0.07, +0.04] (chưa có ý nghĩa) |
+| Hybrid | 0.95 | [0.89, 0.99] | – |
+
+Hiệu F1 tính trên cùng các lần lấy mẫu; khoảng không chứa 0 thì khác biệt có ý nghĩa ở mức 95%.
+
 ## Độ tin cậy và chi phí
 
 | Cấu hình | Mã LLM bịa bị chặn | Lùi về luật | Lỗi LLM | Nghi lộ lời giải | Thời gian (trung vị / trung bình) |
@@ -46,6 +57,6 @@
 
 - Hybrid = lỗi do công cụ kiểm chứng + lỗi LLM đề xuất thêm khi bài chưa đạt test (chỉ giữ nếu mã có trong KG và chỉ đúng dòng có thật). Recall Hybrid cao hơn Rule-based nhờ phần LLM đề xuất; LLM lỗi thì Hybrid lùi về Rule-based. Chất lượng giải thích: xem `docs/rubric_report.md`.
 - "Nghi lộ lời giải" là kiểm tra tự động thô (từ 3 dòng trông như code trong lời giải thích); cần người đọc lại các trường hợp bị đánh dấu.
-- Rule-based và Hybrid dùng luật khử nhiễu khai phá từ chính tập dữ liệu này, nên số đo trên đây lạc quan (đánh giá trên dữ liệu đã học). Số đo trên bài chưa thấy: xem phần leave-one-problem-out trong `docs/mining_report.md`.
+- Rule-based và Hybrid dùng luật khử nhiễu khai phá từ chính tập dữ liệu này, nên số đo trên đây lạc quan (đánh giá trên dữ liệu đã học). Số đo không bị ảnh hưởng: chạy với `--lopo-rules` (`docs/eval_report_lopo.md`).
 - "Dòng đúng" so với dòng bị cài lỗi; công cụ thường báo dòng lỗi biểu hiện (ví dụ bỏ `= 0` ở dòng khai báo nhưng gcc báo ở dòng cộng dồn), nên chỉ số này thấp hơn thực tế.
 - Lỗi do máy cài vào lời giải mẫu, chưa phải bài làm thật của sinh viên.

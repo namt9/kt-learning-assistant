@@ -1,0 +1,13 @@
+<section id="hybrid">
+<p class="kicker">Hệ thống · Suy luận lai</p>
+<h2 class="title">Hybrid: luật kiểm chứng, LLM giải thích</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+<div class="card rise d1"><h3>1 · Lỗi đã kiểm chứng</h3><p class="txt">Công cụ và luật khử nhiễu chốt mã lỗi và dòng lỗi.</p></div>
+<div class="card rise d2"><h3>2 · Truy xuất KG</h3><p class="txt">Khái niệm, gợi ý chuẩn và hành động sư phạm hợp phong cách học được đưa vào prompt.</p></div>
+<div class="card rise d3"><h3>3 · LLM có ràng buộc</h3><p class="txt">JSON schema chỉ cho phép đúng các mã đã kiểm chứng; prompt cấm viết hộ lời giải.</p></div>
+<div class="card rise d4"><h3>4 · LLM đề xuất thêm khi bài chưa đạt</h3><p class="txt">Chỉ giữ nếu mã có trong KG, dòng có thật và không phải hệ quả đã biết; gắn nhãn “chưa kiểm chứng”.</p></div>
+</div>
+<div style="flex:1"></div>
+<p class="lead rise d5">LLM lỗi hoặc không có khoá: trả kết quả Rule-based và ghi lý do. Kết quả lưu theo bài nộp, xem lại không tốn phí LLM.</p>
+<aside>[0:45] Phần cốt lõi là suy luận lai. Luật quyết định lỗi nào chắc chắn có. KG cung cấp tri thức để giải thích. LLM chỉ được giải thích đúng các mã lỗi đã kiểm chứng, nên không bịa ra lỗi, và bị cấm viết hộ lời giải. Khi bài chưa đạt, LLM được đề xuất thêm lỗi logic mà công cụ bỏ sót, nhưng chỉ giữ nếu lỗi có trong KG và chỉ đúng dòng có thật. Những lỗi này được gắn nhãn chưa kiểm chứng.</aside>
+</section>

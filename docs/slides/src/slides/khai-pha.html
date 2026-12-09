@@ -1,0 +1,21 @@
+<section id="khai-pha">
+<p class="kicker">Hệ thống · Khai phá luật</p>
+<h2 class="title">Khai phá luật để bỏ cảnh báo hệ quả</h2>
+<div class="row">
+<div class="col">
+<pre class="code rise d1">giao dịch = một bài nộp
+  verdict=RE  found=UNINIT_VAR
+  feat=scanf  concept=nhap_xuat
+  bug=SCANF_MISSING_AMP  fp=UNINIT_VAR
+
+luật khử nhiễu (Apriori):
+  {found=UNINIT_VAR, ...} → <span class="hl">fp=UNINIT_VAR</span></pre>
+<div class="card rise d2"><h3>Hai loại luật từ 270 bài có nhãn</h3><p class="txt">39 luật bổ sung (đoán lỗi công cụ bỏ sót) và 29 luật khử nhiễu (cảnh báo là hệ quả của lỗi gốc khác).</p></div>
+</div>
+<div class="col rise d2">
+<img class="chart" src="img/lopo_rules.png" alt="F1 trung bình leave-one-problem-out: tầng luật v0 0.70, thêm luật bổ sung 0.67, thêm luật khử nhiễu 0.84, cả hai 0.80" style="width:100%;height:420px">
+<p class="lead">Thử trên bài tập chưa thấy khi khai phá: chỉ luật khử nhiễu tổng quát được. v1 dùng 24 luật khử nhiễu có confidence ≥ 0.8.</p>
+</div>
+</div>
+<aside>Mỗi bài nộp có nhãn thành một giao dịch gồm các mục quan sát được (verdict, lỗi công cụ báo, đặc trưng code, khái niệm) và nhãn. Apriori tìm hai loại luật. Ví dụ: thiếu & trong scanf làm chương trình đọc biến chưa khởi tạo rồi crash, nên công cụ báo thêm UNINIT_VAR; luật khử nhiễu học được cảnh báo đó là hệ quả. Để kiểm tra có học thuộc không, nhóm để riêng từng bài tập ra kiểm tra: luật khử nhiễu tăng F1 từ 0.70 lên 0.84, luật bổ sung lại làm giảm, nên hệ chỉ dùng luật khử nhiễu.</aside>
+</section>

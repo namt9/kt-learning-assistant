@@ -46,6 +46,17 @@ LLM chính là Claude Sonnet 4.6 (gọi qua Microsoft Foundry, effort medium, st
 | LLM thuần | 0.96 | 0.96 | **0.96** | 87% | **91%** | 9,7 s |
 | Hybrid | 0.92 | **0.98** | 0.95 | 87% | 72% | 12,1 s |
 
+Khoảng tin cậy 95% của F1 (bootstrap 2000 lần theo bài nộp, lấy mẫu cặp để so các cấu hình trên cùng tập bài):
+
+| Cấu hình | F1 | Khoảng tin cậy 95% | Hiệu F1: Hybrid − cấu hình này |
+|---|---|---|---|
+| v0: công cụ thô | 0.69 | [0.61, 0.78] | [+0.14, +0.36]: có ý nghĩa |
+| Rule-based | 0.87 | [0.81, 0.93] | [+0.01, +0.15]: có ý nghĩa |
+| LLM thuần | 0.96 | [0.91, 0.99] | [−0.07, +0.04]: chưa có ý nghĩa |
+| Hybrid | 0.95 | [0.89, 0.99] | – |
+
+Dù chỉ có 30 bài, Hybrid hơn v0 và hơn Rule-based có ý nghĩa ở mức 95%. Chênh lệch giữa Hybrid và LLM thuần nằm trong sai số.
+
 Không mã lỗi nào do LLM bịa ra phải chặn, và không lượt nào phải lùi về luật vì LLM lỗi. Các cấu hình dùng công cụ còn báo thêm 5 mã nằm ngoài tập mã có nhãn (ví dụ biến khai báo mà không dùng); các mã này không tính vào P/R/F1 vì không có nhãn để so.
 
 Nhận xét:
@@ -70,7 +81,14 @@ Nhận xét:
 
 Luật khử nhiễu tổng quát được sang bài mới, vì chúng mô tả quan hệ giữa các cảnh báo (lỗi gốc kéo theo cảnh báo hệ quả) chứ không gắn với một bài tập. Luật bổ sung làm giảm F1, vì với 10 bài tập chúng dễ học thuộc đặc điểm từng bài. Vì vậy v1 chỉ đưa luật khử nhiễu vào rule engine.
 
-Lưu ý: kết quả mục 5 dùng luật khai phá trên toàn bộ 270 bài, gồm cả 30 bài đánh giá. Do đó số đo của Rule-based và Hybrid ở mục 5 hơi lạc quan; con số không bị ảnh hưởng là kết quả leave-one-problem-out ở mục này.
+**Đánh giá lại toàn bộ 270 bài với luật không thấy bài tập đang kiểm tra.** Kết quả mục 5 dùng luật khai phá trên cả 270 bài, gồm cả 30 bài đánh giá, nên số đo của Rule-based và Hybrid ở đó hơi lạc quan. Nhóm chạy lại toàn bộ benchmark với luật cho mỗi bài tập chỉ học từ 9 bài tập còn lại (`docs/eval_report_lopo.md`):
+
+| Cấu hình | P | R | F1 | Khoảng tin cậy 95% |
+|---|---|---|---|---|
+| v0: công cụ thô | 0.60 | 0.79 | 0.68 | [0.65, 0.71] |
+| Rule-based | 0.87 | 0.77 | **0.82** | [0.79, 0.84] |
+
+So với 0.87 ở mục 5, F1 trung thực của Rule-based là 0.82; mức cải thiện so với v0 vẫn rõ và có ý nghĩa thống kê (hai khoảng tin cậy không chồng nhau). Hybrid và LLM thuần chưa chạy lại được trên 270 bài vì khoá Azure dùng để gọi Claude hết hạn ngày 26/11; số đo của Hybrid ở mục 5 vì vậy vẫn dùng luật học trên toàn bộ dữ liệu.
 
 ## 7. Chất lượng lời giải thích
 
@@ -105,15 +123,15 @@ Nhận xét:
 
 ![F1 theo LLM](../img/eval/f1_by_llm.png)
 
-Bản sơ bộ với Ollama qwen2.5 7B (30 bài trên 3 bài tập đầu, Hybrid bản đầu chưa cho LLM đề xuất thêm lỗi):
+Chạy lại toàn bộ với Ollama qwen2.5 7B trên CPU (`LLM_PROVIDERS=ollama`), cùng 30 bài và cùng phiên bản Hybrid như mục 5 (`docs/eval_report_ollama.md`):
 
-| Cấu hình | F1 với Sonnet 4.6 | F1 với qwen2.5 7B | Thời gian trung vị với qwen2.5 7B |
+| Cấu hình | F1 với Sonnet 4.6 | F1 với qwen2.5 7B [KTC 95%] | Thời gian trung vị với qwen2.5 7B |
 |---|---|---|---|
-| Rule-based | 0.87 | 0.88 | dưới 0,1 s |
-| LLM thuần | 0.96 | 0.41 | 156,5 s |
-| Hybrid | 0.95 | 0.88 | 121,1 s |
+| Rule-based | 0.87 | 0.87 [0.81, 0.93] | dưới 0,1 s |
+| LLM thuần | 0.96 | 0.48 [0.35, 0.62] | 130,4 s |
+| Hybrid | 0.95 | 0.86 [0.79, 0.92] | 126,0 s |
 
-Hai lần chạy khác tập bài và khác phiên bản Hybrid, nên chỉ so được xu hướng: với LLM nhỏ, LLM thuần gần như không dùng được (F1 0.41, mỗi bài khoảng 2,5 phút trên CPU), còn Hybrid giữ được độ chính xác của phần luật. Với LLM mạnh, LLM thuần tự xác định lỗi tốt và phần luật chủ yếu đóng vai trò kiểm chứng, truy vết và dự phòng. Hybrid bản hiện tại chưa được chạy lại với Ollama.
+Với LLM nhỏ, LLM thuần gần như không dùng được (F1 0.48, bỏ sót hầu hết lỗi thiếu `&` trong `scanf` và lỗi bộ nhớ), còn Hybrid giữ gần nguyên mức của phần luật: hiệu Hybrid − Rule-based nằm trong [-0.03, +0.00], hiệu Hybrid − LLM thuần nằm trong [+0.26, +0.50]. Lý do: lỗi LLM đề xuất chỉ được giữ khi mã lỗi có trong KG và chỉ đúng dòng có thật, nên LLM yếu không thêm được nhiều nhiễu; 1/30 lần LLM lỗi thì Hybrid lùi về luật. Với LLM mạnh, LLM thuần tự xác định lỗi tốt và phần luật chủ yếu đóng vai trò kiểm chứng, truy vết và dự phòng. LLM local mất khoảng 2 phút mỗi bài trên CPU, nên chỉ hợp làm phương án khi không có mạng.
 
 ## 9. Thảo luận
 
@@ -124,7 +142,7 @@ Hai lần chạy khác tập bài và khác phiên bản Hybrid, nên chỉ so �
 ## 10. Hạn chế
 
 - Lỗi do máy cài vào lời giải mẫu ngắn, chưa phải bài làm thật của sinh viên. Phân bố lỗi do thiết kế bộ cài lỗi mà ra (`docs/error_stats.md`). Benchmark thiếu lỗi sai kiểu, chia cho 0, thiếu return, và có rất ít lỗi cú pháp.
-- Đánh giá so sánh chỉ trên 30 bài, nên chênh lệch nhỏ (ví dụ F1 0.95 so với 0.96) không có ý nghĩa thống kê.
-- Luật khai phá học trên cùng tập dữ liệu dùng để đánh giá ở mục 5 (xem lưu ý cuối mục 6).
+- Phần so sánh có LLM chỉ trên 30 bài: Hybrid hơn Rule-based và v0 có ý nghĩa thống kê, nhưng chênh lệch với LLM thuần thì không (mục 5).
+- Số đo của Hybrid ở mục 5 dùng luật khai phá học trên cả tập đánh giá. Phần luật đã được đo lại trung thực trên 270 bài (Rule-based F1 0.82, mục 6), còn Hybrid chưa chạy lại được vì hết khoá LLM.
 - Giám khảo LLM đồng thuận thấp ở tiêu chí "Không bịa"; kết luận về tiêu chí này chờ kết quả chấm tay.
 - "Nghi lộ lời giải" chỉ là kiểm tra tự động thô.

@@ -1,0 +1,21 @@
+{
+  "v": 5,
+  "createdOnFiles": {"v": 1, "at": "2026-11-25T09:00:00Z"},
+  "lists": "css",
+  "format": {"v": 1, "shared": ["project/deck.css"]},
+  "title": "Trợ lý học tập C/C++: Multi-Agent + Knowledge Graph",
+  "order": ["cover", "van-de", "kien-truc", "kg", "hybrid", "demo", "ket-qua-loi", "v0-v1", "ket-luan", "muc-tieu", "v0", "khai-pha", "ca-nhan-hoa", "thuc-nghiem", "ket-qua-giai-thich", "llm-yeu", "han-che"],
+  "cover": "cover",
+  "sections": {
+    "s1": {"description": "Mở đầu: vấn đề của sinh viên năm nhất (1 phút)", "start": "cover"},
+    "s2": {"description": "Hệ thống: kiến trúc đa agent, Knowledge Graph, suy luận lai (khoảng 2,5 phút)", "start": "kien-truc"},
+    "s3": {"description": "Demo trực tiếp (khoảng 3 phút)", "start": "demo"},
+    "s4": {"description": "Kết quả, khác biệt v0/v1 và kết luận (khoảng 2,5 phút)", "start": "ket-qua-loi"},
+    "s5": {"description": "Phụ lục: dùng khi trả lời câu hỏi, không trình chiếu trong 10 phút", "start": "muc-tieu"}
+  },
+  "faces": {
+    "be-vietnam-pro": {"family": "Be Vietnam Pro", "href": "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"},
+    "jetbrains-mono": {"family": "JetBrains Mono", "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"}
+  },
+  "designSystems": []
+}
