@@ -8,6 +8,9 @@ lại (sẽ ghi đè); khi đó sửa thẳng trong Word.
 """
 
 import re
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 
 import matplotlib
@@ -17,7 +20,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from docx import Document  # noqa: E402
 from docx.enum.section import WD_SECTION  # noqa: E402
 from docx.enum.table import WD_TABLE_ALIGNMENT  # noqa: E402
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK  # noqa: E402
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_TAB_ALIGNMENT, WD_TAB_LEADER  # noqa: E402
 from docx.oxml import OxmlElement  # noqa: E402
 from docx.oxml.ns import qn  # noqa: E402
 from docx.shared import Cm, Pt, RGBColor  # noqa: E402
@@ -185,6 +188,7 @@ class Report:
         self.doc = Document()
         self.fig_no = 0
         self.tab_no = 0
+        self.headings: list[tuple[int, str]] = []
         sec = self.doc.sections[0]
         sec.page_height, sec.page_width = Cm(29.7), Cm(21.0)
         sec.left_margin = Cm(2.5)
@@ -219,9 +223,11 @@ class Report:
     # khối nội dung
     def h1(self, text):
         self.doc.add_heading(text, level=1)
+        self.headings.append((1, text))
 
     def h2(self, text):
         self.doc.add_heading(text, level=2)
+        self.headings.append((2, text))
 
     def p(self, text, align_justify=True, size=None):
         par = self.doc.add_paragraph()
@@ -301,6 +307,91 @@ class Report:
                 el.set(qn("xml:space"), "preserve")
                 el.text = text
             run._r.append(el)
+
+
+# ------------------------------------------------------------ mục lục
+
+
+def _fld(run, tag: str | None, instr: str | None = None) -> None:
+    if tag:
+        el = OxmlElement("w:fldChar")
+        el.set(qn("w:fldCharType"), tag)
+    else:
+        el = OxmlElement("w:instrText")
+        el.set(qn("xml:space"), "preserve")
+        el.text = instr
+    run._r.append(el)
+
+
+def insert_toc(rep: Report, before) -> list:
+    """Chèn trang Mục lục trước đoạn `before`; trả về các run số trang để điền sau.
+
+    Mục lục là trường TOC thật (Word: chuột phải > Update Field), kết quả dựng sẵn để
+    LibreOffice/PDF hiển thị đúng mà không cần cập nhật trường.
+    """
+    d = rep.doc
+    width = d.sections[-1].page_width - d.sections[-1].left_margin - d.sections[-1].right_margin
+    pars, nums = [], []
+
+    title = d.add_paragraph()
+    title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    title.paragraph_format.space_after = Pt(12)
+    r = title.add_run("MỤC LỤC")
+    r.bold, r.font.size = True, Pt(15)
+    pars.append(title)
+
+    for i, (level, text) in enumerate(rep.headings):
+        par = d.add_paragraph()
+        pf = par.paragraph_format
+        pf.tab_stops.add_tab_stop(width, WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+        pf.left_indent = Cm(0.8 * (level - 1))
+        pf.space_after = Pt(3 if level == 1 else 1)
+        if i == 0:
+            run = par.add_run()
+            _fld(run, "begin")
+            _fld(run, None, r' TOC \o "1-2" \h \z \u ')
+            _fld(run, "separate")
+        t = par.add_run(text)
+        t.bold = level == 1
+        par.add_run("\t")
+        nums.append(par.add_run("0"))
+        if i == len(rep.headings) - 1:
+            _fld(par.add_run(), "end")
+        pars.append(par)
+
+    brk = d.add_paragraph()
+    brk.add_run().add_break(WD_BREAK.PAGE)
+    pars.append(brk)
+    for par in pars:
+        before.addprevious(par._p)
+    return nums
+
+
+def heading_pages(docx: Path, headings: list[tuple[int, str]]) -> list[int] | None:
+    """Đổi docx sang PDF bằng LibreOffice rồi tìm trang chứa từng đề mục (theo thứ tự)."""
+    if not (shutil.which("soffice") and shutil.which("pdftotext")):
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(
+            ["soffice", "--headless", "--convert-to", "pdf", "--outdir", tmp, str(docx)],
+            check=True,
+            capture_output=True,
+        )
+        pdf = Path(tmp) / (docx.stem + ".pdf")
+        text = subprocess.run(
+            ["pdftotext", "-layout", str(pdf), "-"], check=True, capture_output=True, text=True
+        ).stdout
+    pages = [{" ".join(ln.split()) for ln in pg.splitlines()} for pg in text.split("\f")]
+    found, start = [], 2  # trang 1 bìa, trang 2 mục lục
+    for _, h in headings:
+        for k in range(start, len(pages)):
+            if h in pages[k]:
+                found.append(k + 1)
+                start = k
+                break
+        else:
+            return None
+    return found
 
 
 # ------------------------------------------------------------ nội dung
@@ -1017,9 +1108,20 @@ def main() -> None:
     cover(rep)
     sec = rep.doc.add_section(WD_SECTION.NEW_PAGE)
     sec.footer.is_linked_to_previous = False  # trang bìa không đánh số
+    first = len(rep.doc.element.body) - 1  # phần tử cuối là sectPr, nội dung chèn trước nó
     body(rep)
+    nums = insert_toc(rep, rep.doc.element.body[first])
     rep.page_numbers()
     rep.doc.save(OUT)
+    pages = heading_pages(OUT, rep.headings)
+    if pages:
+        for run, pg in zip(nums, pages, strict=True):
+            run.text = str(pg)
+        rep.doc.save(OUT)
+    else:
+        print(
+            "Không tính được số trang mục lục (cần soffice + pdftotext); mở Word để Update Field."
+        )
     print(f"Đã ghi {OUT}")
 
 
