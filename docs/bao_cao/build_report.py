@@ -327,15 +327,15 @@ def cover(rep: Report) -> None:
     line("(Project 1: mở rộng hệ hỗ trợ giải bài tập lập trình do nhóm tự xây)", 12, after=60)
     line("Nhóm 1", 13, True, after=8)
     t = rep.table(
-        [["Mã", "Họ tên", "MSSV", "Vai trò"]]
+        [["STT", "Họ tên", "MSSV"]]
         + [
-            ["A", "[Họ tên]", "[MSSV]", "Trưởng nhóm, Knowledge Engineer"],
-            ["B", "[Họ tên]", "[MSSV]", "Backend và Rule-based"],
-            ["C", "[Họ tên]", "[MSSV]", "Dữ liệu và khai phá luật"],
-            ["D", "[Họ tên]", "[MSSV]", "LLM và Multi-Agent"],
-            ["E", "[Họ tên]", "[MSSV]", "Frontend và mô hình sinh viên"],
+            ["1", "Trịnh Tuấn Nam", "250101046"],
+            ["2", "Nguyễn Dương Hải", "250101015"],
+            ["3", "Cao Đức Trí", "250101069"],
+            ["4", "Trần Nguyên Phong", "250101099"],
+            ["5", "Nguyễn Quốc Khánh", "26848095"],
         ],
-        [1.2, 5.0, 3.0, 6.3],
+        [1.5, 7.0, 4.0],
         size=11.5,
     )
     del t
@@ -955,17 +955,25 @@ def body(rep: Report) -> None:
     rep.table(
         [
             ["Thành viên", "Phụ trách chính", "Mức đóng góp"],
-            ["A", "Ontology, concept map, nạp KG, quản lý tiến độ, ghép báo cáo", "[%]"],
-            ["B", "Hệ nền v0 (sandbox, chấm bài, API, log), rule engine, Docker Compose", "[%]"],
-            ["C", "Bài tập và test, sinh log có nhãn, khai phá luật, benchmark", "[%]"],
             [
-                "D",
+                "Trịnh Tuấn Nam",
+                "Ontology, concept map, nạp KG, quản lý tiến độ, ghép báo cáo",
+                "[%]",
+            ],
+            [
+                "[Họ tên]",
+                "Hệ nền v0 (sandbox, chấm bài, API, log), rule engine, Docker Compose",
+                "[%]",
+            ],
+            ["[Họ tên]", "Bài tập và test, sinh log có nhãn, khai phá luật, benchmark", "[%]"],
+            [
+                "[Họ tên]",
                 "Lớp LLM, Diagnosis Agent, Orchestrator, Learning-Path, Chat Agent, đánh giá",
                 "[%]",
             ],
-            ["E", "Giao diện v0/v1, KG viewer, hồ sơ năng lực, phong cách học", "[%]"],
+            ["[Họ tên]", "Giao diện v0/v1, KG viewer, hồ sơ năng lực, phong cách học", "[%]"],
         ],
-        [2.4, 11.0, 2.6],
+        [4.0, 9.6, 2.4],
     )
 
     rep.h1("Tài liệu tham khảo")
