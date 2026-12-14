@@ -83,6 +83,18 @@ docker compose up -d neo4j       # Neo4j cho phần v1: http://localhost:7474
 python -m backend.app.kg.load    # nạp Knowledge Graph (xem docs/kg_schema.md)
 ```
 
+## Nhóm 1
+
+Giảng viên: PGS.TS Nguyễn Đình Hiển
+
+| STT | Họ tên | MSSV |
+|---|---|---|
+| 1 | Trịnh Tuấn Nam | 250101046 |
+| 2 | Nguyễn Dương Hải | 250101015 |
+| 3 | Cao Đức Trí | 250101069 |
+| 4 | Trần Nguyên Phong | 250101099 |
+| 5 | Nguyễn Quốc Khánh | 26848095 |
+
 ## Làm việc nhóm
 
 Đọc [CONTRIBUTING.md](CONTRIBUTING.md) trước khi code.
